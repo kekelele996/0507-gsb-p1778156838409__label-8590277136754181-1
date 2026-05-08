@@ -1,0 +1,76 @@
+:root {
+  --primary-color: #409EFF;
+  --text-main: #303133;
+  --text-regular: #606266;
+  --text-secondary: #909399;
+  --bg-color: #f0f2f5;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+}
+
+a {
+  text-decoration: none;
+  color: var(--primary-color);
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c0c4cc;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #909399;
+}
+
+/* Element Plus Overrides */
+.el-card {
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08) !important;
+  border-radius: 4px !important;
+}
+
+.el-button {
+  font-weight: 500;
+}
+
+.el-table th {
+  background-color: #fafafa !important;
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.el-menu {
+  border-right: none !important;
+}
+
+/* Utility Classes */
+.mb-20 {
+  margin-bottom: 20px;
+}
+
+.mt-20 {
+  margin-top: 20px;
+}
+
+.text-center {
+  text-align: center;
+}

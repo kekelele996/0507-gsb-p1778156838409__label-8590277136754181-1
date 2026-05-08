@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.operator.mapper.ReportMapper">
+    
+    <!-- 手机套餐报表：各套餐用户数 -->
+    <select id="getPackageUserCount" resultType="map">
+        SELECT 
+            p.id as packageId,
+            p.name as packageName,
+            COUNT(DISTINCT pc.user_id) as userCount
+        FROM package p
+        LEFT JOIN phone_card pc ON p.id = pc.package_id AND pc.status = '正常'
+        WHERE p.type = '手机套餐'
+        <if test="startTime != null and startTime != ''">
+            AND pc.create_time >= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND pc.create_time &lt;= #{endTime}
+        </if>
+        GROUP BY p.id, p.name
+        ORDER BY userCount DESC
+    </select>
+    
+    <!-- 手机套餐报表：套餐变更历史 -->
+    <select id="getPackageChangeHistory" resultType="map">
+        SELECT 
+            o.id as orderId,
+            o.create_time as changeTime,
+            pc.real_name as username,
+            pc.phone_number as phoneNumber,
+            p1.name as oldPackageName,
+            p2.name as newPackageName
+        FROM `order` o
+        LEFT JOIN user u ON o.user_id = u.id
+        LEFT JOIN phone_card pc ON o.phone_card_id = pc.id
+        LEFT JOIN package p1 ON o.old_package_id = p1.id
+        LEFT JOIN package p2 ON o.package_id = p2.id
+        WHERE o.order_type = '套餐变更' AND o.status = '已通过'
+        <if test="startTime != null and startTime != ''">
+            AND o.create_time >= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND o.create_time &lt;= #{endTime}
+        </if>
+        ORDER BY o.create_time DESC
+    </select>
+    
+    <!-- 销售报表：开卡数、销卡数、套餐变更数、宽带办理数 -->
+    <select id="getSalesStatistics" resultType="map">
+        SELECT 
+            SUM(CASE WHEN order_type = '开卡' THEN 1 ELSE 0 END) as openCardCount,
+            SUM(CASE WHEN order_type = '销卡' THEN 1 ELSE 0 END) as cancelCardCount,
+            SUM(CASE WHEN order_type = '套餐变更' THEN 1 ELSE 0 END) as changePackageCount,
+            SUM(CASE WHEN order_type = '宽带办理' THEN 1 ELSE 0 END) as broadbandCount
+        FROM `order`
+        WHERE 1=1
+        <if test="startTime != null and startTime != ''">
+            AND create_time >= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND create_time &lt;= #{endTime}
+        </if>
+    </select>
+    
+    <!-- 财务报表：收入汇总 -->
+    <select id="getIncomeSummary" resultType="map">
+        SELECT 
+            COALESCE(SUM(p.price), 0) as totalIncome,
+            COUNT(DISTINCT o.id) as orderCount
+        FROM `order` o
+        LEFT JOIN `package` p ON o.package_id = p.id
+        WHERE o.status = '已通过'
+        <if test="startTime != null and startTime != ''">
+            AND o.create_time >= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND o.create_time &lt;= #{endTime}
+        </if>
+    </select>
+    
+    <!-- 财务报表：支出汇总（简化处理） -->
+    <select id="getExpenseSummary" resultType="map">
+        SELECT 
+            0 as totalExpense,
+            0 as expenseCount
+    </select>
+    
+</mapper>
